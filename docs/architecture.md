@@ -12,10 +12,10 @@ flowchart LR
     clients["Web browser"]
     nginx["OpenResty (nginx)<br/>TLS · routing · Redis cookie check"]
     app["nyx_ui (Vue)<br/>nyx_rest (gunicorn)<br/>workers (Python)"]
-    pg[(PostgreSQL 11.4)]
+    pg[(PostgreSQL 14)]
     redis[(Redis)]
     amq[(ActiveMQ)]
-    es[(Elasticsearch 7.2)]
+    es[(Elasticsearch 8 · single node)]
     obs["Kibana · Cerebro<br/>Logstash · Curator<br/>ElastAlert · nyx_logs"]
 
     clients --> nginx --> app
@@ -32,36 +32,43 @@ through ActiveMQ (see [broker contract](broker-contract.md)).
 ## Services
 
 Image tags live in `nyx/docker-compose/docker-compose.yml` — that file is the single source of
-truth. This table names the repository and the role.
+truth, and this table deliberately repeats **no version number**: the ones it used to carry had
+drifted two major versions behind the file they described. Every service of the compose file is
+listed below, in the order a request meets them.
 
 | Service (container) | Image repository | Role |
 | --- | --- | --- |
 | `nginx` | `openresty/openresty` | TLS, routing, Basic Auth, Redis cookie checks |
+| `certgen` | `alpine/openssl` | One-shot: writes the self-signed TLS pair into `nyx/certs/` when there is none (`nginx` waits for it) |
 | `nyx_ui` | `snuids/nyx_ui` | Web console, served by a small express server on port 7654 |
+| `nyx_logs` | `snuids/nyx_logs` | Log and file browser at `/logs/` |
 | `nyx_restapi` | `snuids/nyx_rest` | REST API, gunicorn with 3 workers on port 8000 |
-| `nyx_mobile` | `snuids/nyx_mobile` | Mobile front-end at `/mobile/` — **deprecated** (`nyx_mob` archived), not deployed on the current instance |
+| `nyx_rest_helper` | `snuids/nyx_rest_helper` | Executes the large exports and mails them; built and versioned with the API |
 | `nyx_lambda` | `snuids/nyx_lambda` | Runs the notebooks in `notebooks/Lambdas` on interval, message or cron |
 | `nyx_reportrunner_1` | `snuids/nyx-reportrunner` | Renders reports (Jasper, Python, notebooks, Grafana exports) |
 | `nyx_scheduler` | `snuids/nyx_reportscheduler` | Computes the next runs of the periodic reports |
-| `nyx_rest_helper` | `snuids/nyx_rest_helper` | Executes the large exports and mails them |
-| `camelworker1` | `engiecofely/camelworker` | Apache Camel ETL routes (`camelworkers/camelworker1/config.xml`) |
+| `nyx-jasper-creator` | `snuids/nyx-jasper-creator` | Builds report templates and answers the report runner's API |
+| `camelworker1` | `snuids/camel4` | Apache Camel ETL routes (`camelworkers/camelworker1/config.xml`) |
 | `amqc` | `snuids/activemq-amqcmonitoring` | ActiveMQ broker + its monitoring console |
-| `nodered` | `snuids/nodered` | Flows, report orchestration, spreadsheet upload UI |
-| `curator` | `snuids/curator` | Index retention |
-| `elastalertrest` | `bitsensor/elastalert` | Alerting (rules are not tracked, see below) |
-| `monitordocker` | `snuids/monitordocker` | Container health and infrastructure metrics into Elasticsearch |
-| `kibana` | `elastic/kibana` 7.2 | Stock Kibana at `/kibana/` |
-| `kibananyx` | `elastic/kibana` 7.2 | Kibana with the NYX dashboards at `/kibananyx/` |
-| `cerebro` | `lmenezes/cerebro` | Elasticsearch cluster administration |
-| `esnodebal` | `elastic/elasticsearch` 7.2 | The only Elasticsearch node that runs (`discovery.type: single-node`) |
-| `logstash` | `elastic/logstash` 7.2 | Log pipeline (TCP 5001 + file inputs) |
-| `anaconda` | `snuids/anaconda` | Jupyter at `/ipython/` |
+| `nyx_ws_server` | `snuids/nyx_ws_server` | ActiveMQ → WebSocket bridge, pushes live module status to the console |
+| `nodered` | `nodered/node-red` | Flows, report orchestration, spreadsheet upload UI |
+| `postgres` | `postgres` | Relational storage for SQL-backed applications |
+| `esnodebal` | `elastic/elasticsearch` | The only Elasticsearch node that runs (`discovery.type: single-node`) |
 | `redis` | `redis` | Sessions, per-tool cookies, transient state |
-| `postgres` | `postgres` 11.4 | Relational storage for SQL-backed applications |
+| `kibana` | `elastic/kibana` | Stock Kibana at `/kibana/` |
+| `kibananyx` | `elastic/kibana` | Kibana with the NYX dashboards at `/kibananyx/` |
+| `cerebro` | `lmenezes/cerebro` | Elasticsearch cluster administration |
+| `logstash` | `elastic/logstash` | Log pipeline (TCP 5001 + file inputs) |
+| `curator` | `untergeek/curator` | Index retention |
+| `elastalertrest` | `bitsensor/elastalert` | Alerting (rules are not tracked, see below) |
+| `monitordocker` | `snuids/nyxmonitordocker` | Container health and infrastructure metrics into Elasticsearch |
+| `anaconda` | `snuids/anaconda` | Jupyter at `/ipython/` |
+| `nyx_mobile` | `snuids/nyx_mobile` | Mobile front-end at `/mobile/` — **deprecated** (`nyx_mob` archived), not deployed on the current instance |
 
 `esnode1`, `esnode2` and `esnode3` exist as configuration for a multi-node cluster but are
-commented out in the compose file. Elasticsearch 7.2, Kibana 7.2 and PostgreSQL 11.4 are pinned
-platform versions, not an oversight: upgrading them is a separate, planned operation.
+commented out in the compose file. Elasticsearch, Kibana, Logstash and PostgreSQL are pinned
+platform versions, not an oversight: upgrading them is a separate operation with a data migration.
+See [`operations.md`](operations.md) for the versions currently pinned and how they move.
 
 ## Host ports
 
