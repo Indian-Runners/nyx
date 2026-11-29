@@ -64,7 +64,7 @@ Customer data lives in whatever indices the applications point at. It is only pr
 | `kibana` | embedded dashboard | `kibanaId`, `kibanaTime`, `timeRefresh`, `timeRefreshValue`, `url`, `shorturl` |
 | `grafana` | embedded dashboard | dashboard uid/url and time options |
 | `form` | data entry | `fields[]`, target index or queue |
-| `upload` | file upload | `queue` (defaults to the XLS importer) |
+| `upload` | file upload | `queue` — **required**: the file is relayed as a message on that queue, there is no default |
 | `external` | iframe or link | `url` |
 | `free-text` | static content | `freetext`, `controller: "FreeText"` |
 | `vega` | Vega visualisation | specification, datasource, `controller: "Vega"` |

@@ -68,7 +68,8 @@ listed below, in the order a request meets them.
 `esnode1`, `esnode2` and `esnode3` exist as configuration for a multi-node cluster but are
 commented out in the compose file. Elasticsearch, Kibana, Logstash and PostgreSQL are pinned
 platform versions, not an oversight: upgrading them is a separate operation with a data migration.
-See [`operations.md`](operations.md) for the versions currently pinned and how they move.
+See [`operations.md`](operations.md) for the versions currently pinned and how they move, and
+[what an instance adds](instance.md) for the services a real deployment runs on top of this file.
 
 ## Host ports
 
@@ -158,7 +159,5 @@ Kibana plugin directories.
 - **ElastAlert rules are not tracked.** `elastalertrest` mounts `nyx/elastalert/rules/`,
   `alerts.py` and `elastalert.py`, which are absent from a fresh clone: the container will not
   start until they are provided or the service is commented out.
-- **Node-RED flows are not tracked** (`node_red_data` is git-ignored), yet the report pipeline
-  (STEP1 → STEP2 → STEP3) runs through them.
 - `nyx/ELK/esnodebal/data/` contains a few tracked Elasticsearch node-state files even though
   `**/data/nodes/**` is ignored — they predate the ignore rule.

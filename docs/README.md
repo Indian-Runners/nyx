@@ -2,8 +2,8 @@
 
 # Documentation
 
-The platform is five repositories: this one ships the running stack, the others ship the
-services. These documents describe the running stack and the contracts between it and the
+The platform is six repositories: this one ships the running stack, the others ship the
+services (a seventh, `nyx_mob`, is archived). These documents describe the running stack and the contracts between it and the
 services, so that an operator can run it and a developer can extend it without reading the
 compose file and the nginx configuration line by line.
 
@@ -18,19 +18,20 @@ compose file and the nginx configuration line by line.
 | [Signing in](authentication.md) | you add or configure a way to log in, or somebody cannot get in: password, Active Directory, GitHub, Entra ID, and the policies that decide who is let through |
 | [Operations](operations.md) | you deploy, upgrade, back up or troubleshoot an installation |
 | [Automation](automation.md) | you wonder who bumps the image tags after a release |
+| [What an instance adds](instance.md) | you compare the template with a real deployment: the services an instance runs on top of this one, and the ones it drops |
 | [Running locally](../running_locally.md) | first start on a laptop or a fresh host |
 | [Troubleshooting](../troubleshooting.md) | something is down and you want the checklist |
 | [Folder contents](../folder_contents.md) | you look for a file and want to know what it is for |
 
-## The five repositories
+## The repositories
 
 | Repository | What it is | How it lands in the stack |
 | --- | --- | --- |
 | [`nyx`](https://github.com/Indian-Runners/nyx) (this one) | Compose stack, nginx routing, service configuration, backup scripts | Run directly |
 | [`nyx_rest`](https://github.com/Indian-Runners/nyx_rest) | REST API (Flask-RESTX, gunicorn) | Image `snuids/nyx_rest` |
-| [`nyx_ui`](https://github.com/Indian-Runners/nyx_ui) | Web console (Vue 2 + Element UI) | Image `snuids/nyx_ui` |
-| [`nyx_containers`](https://github.com/Indian-Runners/nyx_containers) | Workers: report runner, report scheduler, XLS importer, lambda runner, format converter, Docker monitor | Images `snuids/nyx-reportrunner`, `snuids/nyx_lambda`, … |
-| [`nyx_ws_server`](https://github.com/Indian-Runners/nyx_ws_server) | Broker → WebSocket fan-out per user | Not part of this stack yet (see [Architecture](architecture.md#known-gaps)) |
+| [`nyx_ui`](https://github.com/Indian-Runners/nyx_ui) | Web console (Vue 3 + Element Plus) | Image `snuids/nyx_ui` |
+| [`nyx_containers`](https://github.com/Indian-Runners/nyx_containers) | Workers: report runner, report scheduler, lambda runner, format converter, Docker monitor | Images `snuids/nyx-reportrunner`, `snuids/nyx_lambda`, … |
+| [`nyx_ws_server`](https://github.com/Indian-Runners/nyx_ws_server) | Broker → WebSocket fan-out per user | Image `snuids/nyx_ws_server`, pinned in the stack |
 | [`nyx_jasper_creator`](https://github.com/Indian-Runners/nyx_jasper_creator) | Java JasperReports service (queue + REST) | External service, called by the report runner |
 | [`nyx_mob`](https://github.com/Indian-Runners/nyx_mob) | Mobile forms (Quasar), served at `/mobile/` — **deprecated and archived** | Image `snuids/nyx_mobile:v1.0.2` frozen, not deployed |
 
