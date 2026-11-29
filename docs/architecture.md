@@ -15,7 +15,7 @@ flowchart LR
     pg[(PostgreSQL 14)]
     redis[(Redis)]
     amq[(ActiveMQ)]
-    es[(Elasticsearch 8 · single node)]
+    es[(Elasticsearch 9 · single node)]
     obs["Kibana · Cerebro<br/>Logstash · ILM<br/>ElastAlert · nyx_logs"]
 
     clients --> nginx --> app

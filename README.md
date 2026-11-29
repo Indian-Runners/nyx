@@ -49,7 +49,7 @@ changed, and what did not move. See
 | Field-data ingestion | Apache Camel workers, Node-RED at `/nodered/` |
 | Messaging | Apache ActiveMQ (STOMP + AMQC monitoring at `/amqc/`) |
 | Structured data | PostgreSQL 11.4 |
-| Analytics & search | Elasticsearch 7.2, Kibana 7.2 at `/kibana/`, Elasticsearch SQL plugin |
+| Analytics & search | Elasticsearch 9.5, Kibana 9.5 at `/kibana/`, SQL over `/_sql` (part of the distribution) |
 | Reporting | Report runner (Jasper), report scheduler, Grafana export |
 | Data science | Jupyter / Anaconda at `/ipython/` |
 | Logging & monitoring | Logstash, the console's log and file browser at `/logs/`, index lifecycle (ILM), ElastAlert, Elasticsearch admin via Cerebro at `/cerebro/` |

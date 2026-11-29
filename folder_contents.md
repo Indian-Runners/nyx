@@ -23,7 +23,7 @@ paths (`../logs`, `../certs`, …) resolve **inside `nyx/`**, not at the reposit
 ```text
 nyx/
 ├── ELK/
-│   ├── esnodebal/conf/          # ACTIVE Elasticsearch 7.2 node
+│   ├── esnodebal/conf/          # ACTIVE Elasticsearch node (image 9.5.1)
 │   │   ├── elasticsearch.yml
 │   │   └── jvm.options
 │   ├── esnodebal/data/          # leftover node state, committed before the ignore rule

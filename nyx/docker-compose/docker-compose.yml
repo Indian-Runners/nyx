@@ -430,7 +430,7 @@ services:
 
 ##############################
   kibana:
-    image: docker.elastic.co/kibana/kibana:8.19.23
+    image: docker.elastic.co/kibana/kibana:9.5.1
     container_name: kibana
     ports:
       - 5801:5601
@@ -446,7 +446,7 @@ services:
 
 ##############################
   kibananyx:
-    image: docker.elastic.co/kibana/kibana:8.19.23
+    image: docker.elastic.co/kibana/kibana:9.5.1
     container_name: kibananyx
     environment:
       - ELASTICSEARCH_URL=http://esnodebal:9200
@@ -504,17 +504,18 @@ services:
 
 ##############################
   esnodebal:
-    # ES 8 refuses to start without xpack.security.enabled=false or TLS. The configuration
-    # mounted from ../ELK/esnodebal/conf/ is still the 7.2 one, and the 7.x indices
-    # have to be reindexed before moving to 8.x.
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.23
+    # ES 9 turns security on by default; the mounted configuration keeps it off, which is what
+    # the API expects (it talks plain http). The Open Distro SQL plugin that used to be mounted
+    # from ../sqlopendistro/ is gone: a plugin built for 7.x does not load on 9.x, and the `/_sql`
+    # endpoint the console calls is part of the distribution since 8.x.
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.1
     restart: always
     container_name: esnodebal
     volumes:
       - "../ELK/esnodebal/conf/jvm.options:/usr/share/elasticsearch/config/jvm.options"
       - "../ELK/esnodebal/conf/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml"
       - "/home/nyx/elkdata/esnodebal/data:/usr/share/elasticsearch/data:rw"
-      - "../sqlopendistro/:/usr/share/elasticsearch/plugins/sql"        
+        
     logging:
       driver: json-file
       options:
@@ -527,7 +528,7 @@ services:
 
 ##############################
   logstash:
-    image: docker.elastic.co/logstash/logstash:7.2.0
+    image: docker.elastic.co/logstash/logstash:9.5.1
     restart: always
     container_name: logstash
     volumes:
