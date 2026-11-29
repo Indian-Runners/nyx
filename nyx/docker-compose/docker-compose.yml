@@ -264,14 +264,25 @@ services:
 
 ###########################
 
-  curator:
-    # Curator 8 reads an actionfile in the current format: the 5.x one (see ../curator/)
-    # no longer loads.
-    image: untergeek/curator:8.0.21
-    container_name: curator
+  ilm_bootstrap:
+    # Retention is the cluster's job now: one ILM policy and one index template per index family
+    # (see ../ilm/bootstrap.sh). It replaces the `curator` container, which pruned the same
+    # families once a day and is not supported against a 9.x cluster. Runs once per `up`,
+    # idempotent, and exits — nothing to restart or keep alive.
+    image: curlimages/curl:8.23.0
+    container_name: ilm_bootstrap
+    depends_on:
+      - esnodebal
     volumes:
-      - ../curator/action_file.yml:/usr/local/bin/action_file.yml
-      - ../curator/curator_config.yml:/usr/local/bin/curator_config.yml 
+      - ../ilm/bootstrap.sh:/bootstrap.sh:ro
+    entrypoint: ["sh", "/bootstrap.sh"]
+    environment:
+      - ELK_URL=esnodebal
+      - ELK_PORT=9200
+      - ELK_SSL=false
+      - RETENTION_DAYS=7
+    restart: "no"
+
  
 ###########################
   redis:

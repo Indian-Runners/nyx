@@ -112,17 +112,35 @@ immediately (the cookie still exists, but its Redis counterpart is gone).
 
 ## Retention
 
-`nyx/curator/action_file.yml` decides how much history survives:
+Two index families are pruned by the cluster itself, through ILM policies that
+`nyx/ilm/bootstrap.sh` installs (once per `up`, idempotent, nothing kept running):
 
-| Index prefix | Kept |
-| --- | --- |
-| `logstash-` | 20 days |
-| `nyx_apicalls-` | 14 days |
-| `nyx_module_info-` | 7 days |
-| `nyx_log-` | 7 days |
+| Index family | Kept | How it is aged |
+| --- | --- | --- |
+| `nyx_apicalls-YYYY.MM.DD` | 7 days | from the date in the index **name** (`parse_origination_date`) |
+| `nyx_authfail-YYYY.MM.DD` | 7 days | same |
 
-The descriptions in that file were copy-pasted between rules (they mention "45 days" and the
-wrong index); the `value` and `unit_count` entries are what Curator acts on.
+One policy and one index template per family: a new day's index is managed the moment it is
+created, and the indices that already exist are attached by the script. The policy has a single
+phase — `delete` at the retention age — so an index stays in `new` until that age and is then
+removed. There is no rollover phase because the API writes one index per day by itself.
+
+This replaced `curator`, a container `curator_restarter` restarted every 24 hours. Two things
+about the hand-over are worth knowing:
+
+- The action file tracked in this repository declared **four** rules (`logstash-` 20 days,
+  `nyx_module_info-` 7, `nyx_apicalls-` 14, `nyx_log-` 7). The instance ran **two**
+  (`nyx_apicalls-` 7 days, `nyx_authfail-` 7 days). The ILM policies follow the instance,
+  because that is the retention that actually applied: `nyx_apicalls-` was documented at 14 days
+  and pruned at 7.
+- Nothing else is pruned. On the reference instance the families that grow are monthly
+  (`airport_udropstatus-YYYY.MM`, 2.4 GB over ten months; `haama-YYYY.MM`, 1 GB over eight;
+  `nyx_module_info-YYYY.MM`, 735 MB; `nyx_energy-YYYY.MM`, 0.4 GB over thirteen). Giving them a
+  retention is a product decision, not something this script should decide by itself.
+
+To add a family, add it to the loop in `nyx/ilm/bootstrap.sh`: a policy and a template named
+after the prefix, and the age. The name must end with the date (`-YYYY.MM.DD`), otherwise
+`parse_origination_date` reports a parse error and the index is left untouched — never deleted.
 
 ## Where a setting lives
 

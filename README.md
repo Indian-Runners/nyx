@@ -52,7 +52,7 @@ changed, and what did not move. See
 | Analytics & search | Elasticsearch 7.2, Kibana 7.2 at `/kibana/`, Elasticsearch SQL plugin |
 | Reporting | Report runner (Jasper), report scheduler, Grafana export |
 | Data science | Jupyter / Anaconda at `/ipython/` |
-| Logging & monitoring | Logstash, the console's log and file browser at `/logs/`, Curator, ElastAlert, Elasticsearch admin via Cerebro at `/cerebro/` |
+| Logging & monitoring | Logstash, the console's log and file browser at `/logs/`, index lifecycle (ILM), ElastAlert, Elasticsearch admin via Cerebro at `/cerebro/` |
 
 ## Architecture
 
@@ -65,7 +65,7 @@ flowchart LR
     redis[(Redis)]
     amq[(ActiveMQ)]
     es[(Elasticsearch)]
-    obs["Kibana · Cerebro<br/>Elasticsearch SQL<br/>Logstash · ElastAlert<br/>Curator"]
+    obs["Kibana · Cerebro<br/>Elasticsearch SQL<br/>Logstash · ElastAlert<br/>ILM"]
 
     clients --> nginx --> app
     app --> pg

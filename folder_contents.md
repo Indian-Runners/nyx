@@ -37,9 +37,8 @@ nyx/
 ├── certs/
 │   └── nyx.crt                 # TLS certificate used by nginx
 │                               # nyx.key is git-ignored — generate it locally
-├── curator/
-│   ├── action_file.yml         # what to delete (old indices)
-│   └── curator_config.yml      # how to reach Elasticsearch
+├── ilm/
+│   └── bootstrap.sh            # index-lifecycle policies and templates, applied on `up`
 ├── docker-compose/
 │   ├── docker-compose.yml      # single source of truth: services, images, ports, volumes
 │   └── .env.example            # copy to .env and fill in (passwords, Grafana access)
@@ -86,7 +85,7 @@ nyx/
 | `ELK/` | Elasticsearch node configuration. Only `esnodebal` is started by default; `esnode1`–`3` exist for a multi-node deployment and are commented out in the compose file. |
 | `camelworkers/` | One folder per Camel worker. Each worker is an XML route definition; add more workers by copying the folder and declaring a new service in the compose file. |
 | `certs/` | TLS material mounted at `/etc/certs/` in the nginx container. |
-| `curator/` | Index lifecycle cleanup, run as a scheduled container. |
+| `ilm/` | Index lifecycle: the policies and index templates the cluster applies on its own. |
 | `docker-compose/` | The stack itself. Images are prebuilt and tagged in the component repositories. |
 | `elastalert/` | Alerting on log anomalies; rules live in `rules/` (not tracked — see above). |
 | `kibana/` | Two Kibana configurations: a stock instance and one preloaded with the NYX dashboards. |

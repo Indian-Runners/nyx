@@ -29,7 +29,7 @@ docker-compose up -d
 - `nyx/nginx/default.conf` — reverse proxy / routing table for the whole platform; also adds Basic Auth and Redis-cookie-based auth for Kibana/Node-RED/Cerebro/logs. Adding a proxied service means adding both a compose service and an nginx `location`.
 - `nyx/ELK/` — Elasticsearch node config; only `esnodebal` is active (`discovery.type: single-node`). `esnode1/2/3` are commented out in compose.
 - `nyx/camelworkers/camelworker1/config.xml` — Apache Camel ETL routes (XML).
-- `nyx/logstash/`, `nyx/curator/`, `nyx/elastalert/`, `nyx/kibana/` — pipeline/config files for those containers.
+- `nyx/logstash/`, `nyx/ilm/`, `nyx/elastalert/`, `nyx/kibana/` — pipeline/config files for those containers (`ilm/` is a one-shot bootstrap script, not a container of its own).
 - `nyx/scripts/*.sh` — host-side backup scripts hardcoded to `/home/nyxinstall/nyx/...`; not runnable from this checkout.
 - `folder_contents.md` was checked against the working tree; `reportrunner/pythondef/grafana_export.py` does exist. Still verify paths before quoting them — runtime directories appear and disappear with deployments.
 - `docs/` holds the maintained documentation set (architecture, broker contract, data model, API, operations). Update it in the same change as the wiring: a new service, route, queue or index is undocumented otherwise.

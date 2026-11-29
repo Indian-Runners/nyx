@@ -244,7 +244,8 @@ the users list with the *inactive* filter.
 
 ## Auditing and troubleshooting
 
-Every refusal is written to `nyx_authfail-YYYY.MM.DD` (kept seven days by the curator), with the
+Every refusal is written to `nyx_authfail-YYYY.MM.DD` (kept seven days by the cluster's ILM
+policy), with the
 login, the IP and the User-Agent: the login route is the only one reachable without a token, so
 without that line an attack would leave no trace.
 

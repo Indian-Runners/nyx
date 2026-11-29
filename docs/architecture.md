@@ -16,7 +16,7 @@ flowchart LR
     redis[(Redis)]
     amq[(ActiveMQ)]
     es[(Elasticsearch 8 · single node)]
-    obs["Kibana · Cerebro<br/>Logstash · Curator<br/>ElastAlert · nyx_logs"]
+    obs["Kibana · Cerebro<br/>Logstash · ILM<br/>ElastAlert · nyx_logs"]
 
     clients --> nginx --> app
     app --> pg
@@ -59,7 +59,7 @@ listed below, in the order a request meets them.
 | `kibananyx` | `elastic/kibana` | Kibana with the NYX dashboards at `/kibananyx/` |
 | `cerebro` | `lmenezes/cerebro` | Elasticsearch cluster administration |
 | `logstash` | `elastic/logstash` | Log pipeline (TCP 5001 + file inputs) |
-| `curator` | `untergeek/curator` | Index retention |
+| `ilm_bootstrap` | `curlimages/curl` | Writes the index-lifecycle policies and templates, once per `up` (retention itself is the cluster's) |
 | `elastalertrest` | `bitsensor/elastalert` | Alerting (rules are not tracked, see below) |
 | `monitordocker` | `snuids/nyxmonitordocker` | Container health and infrastructure metrics into Elasticsearch |
 | `anaconda` | `snuids/anaconda` | Jupyter at `/ipython/` |

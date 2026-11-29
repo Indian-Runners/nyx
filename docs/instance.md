@@ -17,7 +17,7 @@ The numbers below come from an instance running 39 services against the template
 | Cluster | `elasticsearch2`, `elasticsearch3`, `elasticsearch4` | The template ships a single node and leaves `esnode1`–`esnode3` commented out. A multi-node cluster needs host capacity and a shard plan that depend on the deployment. |
 | Observability | `prometheus`, `alertmanager`, `node-exporter`, `cadvisor`, `elasticsearch_exporter`, `grafana`, `grafananyx`, `grafana_db_syncer` | Metrics, alert routing and dashboards are operational choices, not platform requirements. `grafananyx` serves Grafana behind the console's own session check; `grafana_db_syncer` keeps the dashboards in step with the configuration. |
 | Report pipeline | `nyx_converter`, `jupylab` | `nyx_converter` (Gotenberg) turns DOCX/ODT into PDF for the converter service of the report pipeline. `jupylab` runs a current JupyterLab in place of the 2019 `anaconda` image. |
-| Operations | `matrix_bridge`, `ssh-attacks`, `redis_commander`, `curator_restarter` | Alerts to a chat room, reporting of authentication failures, a Redis inspector, and a timer that re-runs the one-shot `curator`. Tooling, not platform. |
+| Operations | `matrix_bridge`, `ssh-attacks`, `redis_commander` | Alerts to a chat room, reporting of authentication failures, a Redis inspector. Tooling, not platform. |
 | Applications | `nyx_controls` | Instance-specific control screens. |
 
 ## Services the instance replaces or drops

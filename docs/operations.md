@@ -136,8 +136,9 @@ df -h
 du -sh nyx/* | sort -h | tail
 ```
 
-`curator` prunes the operational indices (see [retention](data-model.md#retention)); the
-`generatedreports` folder and the Docker volumes are the usual culprits. `ncdu` makes the search
+The cluster prunes the operational indices itself, through the ILM policies
+`ilm_bootstrap` installs (see [retention](data-model.md#retention)); the `generatedreports`
+folder and the Docker volumes are the usual culprits. `ncdu` makes the search
 quicker.
 
 On Linux, if `esnodebal` restarts in a loop:
