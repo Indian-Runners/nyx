@@ -4,7 +4,7 @@
 ![Last commit](https://img.shields.io/github/last-commit/Indian-Runners/nyx?style=flat-square)
 ![Docker Compose](https://img.shields.io/badge/docker-compose-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![Elasticsearch](https://img.shields.io/badge/elasticsearch-7.2-005571?style=flat-square&logo=elasticsearch&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/postgresql-11.4-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/postgresql-18-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Made with Vue.js](https://img.shields.io/badge/made%20with-vue.js%20%2B%20python-42b883?style=flat-square)
 
 **NYX is a self-hosted data platform for organizations that collect data in the field.**
@@ -170,7 +170,7 @@ specific server layout:
 | Path in `docker-compose.yml` | Used by |
 | --- | --- |
 | `/home/nyx/elkdata/esnodebal/data` | Elasticsearch data |
-| `/home/nyxinstall/nyx/postgresqldata/data` | PostgreSQL data |
+| `/home/nyxinstall/nyx/postgresqldata` | PostgreSQL data (mounted on `/var/lib/postgresql`; the cluster lives in `18/docker` inside it) |
 | `/home/nyxinstall/nyx/kibana/kibana/elastalert-kibana-plugin` | Kibana plugins |
 | `/home/nyxinstall/nyx/kibana/kibana/TrafficLightVisKibana6` | Kibana plugins |
 
