@@ -36,7 +36,7 @@ docker-compose up -d
 
 ## Gotchas
 
-- The compose file uses **hardcoded absolute host paths** for several mounts, e.g. `/home/nyx/elkdata/esnodebal/data`, `/home/nyxinstall/nyx/postgresqldata/data`, and Kibana plugin dirs. It will not run on a machine without that exact layout or an edit.
+- The compose file uses **hardcoded absolute host paths** for several mounts, e.g. `/home/nyx/elkdata/esnodebal/data`, `/home/nyxinstall/nyx/postgresqldata`, and Kibana plugin dirs. It will not run on a machine without that exact layout or an edit.
 - Most app data is bind-mounted to paths under the repo parent (`../logs`, `../generatedreports`, `../backup`, `../notebooks`), which `.gitignore` excludes. Some of these sibling directories do not exist in a fresh clone and must be created before `docker-compose up`.
 - **Secrets are committed**: DB/broker passwords, TLS certs/keys, `.htpasswd`, and zip passwords in `nyx/scripts/`. Do not assume they are placeholders; avoid copying them into new files or logs.
 - There are many commented-out alternate image lines and a mix of registries/owners (e.g. `lapin/nyx_ui` vs `snuids/*`). When changing a version, edit the active line and confirm the registry/owner.

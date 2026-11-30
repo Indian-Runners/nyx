@@ -114,7 +114,7 @@ nyx/reportrunner/generated/     # compiled report output
 ```
 
 Four volumes additionally use hardcoded absolute paths (`/home/nyx/elkdata/esnodebal/data`,
-`/home/nyxinstall/nyx/postgresqldata/data`, and two Kibana plugin directories). See
+`/home/nyxinstall/nyx/postgresqldata`, and two Kibana plugin directories). See
 [Configuration](README.md#configuration).
 
 ## Two leftovers worth knowing about

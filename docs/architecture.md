@@ -130,7 +130,7 @@ created by Docker as `root`, which then breaks the workers. Create them before t
 | `nyx/camelworkers/camelworker1` | camelworker1 | ETL route definition |
 
 Four volumes use hardcoded absolute host paths and must be adapted to the machine:
-`/home/nyx/elkdata/esnodebal/data`, `/home/nyxinstall/nyx/postgresqldata/data`, and the two
+`/home/nyx/elkdata/esnodebal/data`, `/home/nyxinstall/nyx/postgresqldata`, and the two
 Kibana plugin directories.
 
 ## Request flow

@@ -57,7 +57,7 @@ Four volumes point at hardcoded server paths. Either create them:
 
 ```shell
 sudo mkdir -p /home/nyx/elkdata/esnodebal/data
-sudo mkdir -p /home/nyxinstall/nyx/postgresqldata/data
+sudo mkdir -p /home/nyxinstall/nyx/postgresqldata
 sudo mkdir -p /home/nyxinstall/nyx/kibana/kibana/elastalert-kibana-plugin
 sudo mkdir -p /home/nyxinstall/nyx/kibana/kibana/TrafficLightVisKibana6
 ```
