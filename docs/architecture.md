@@ -12,7 +12,7 @@ flowchart LR
     clients["Web browser"]
     nginx["OpenResty (nginx)<br/>TLS · routing · Redis cookie check"]
     app["nyx_ui (Vue)<br/>nyx_rest (gunicorn)<br/>workers (Python)"]
-    pg[(PostgreSQL 14)]
+    pg[(PostgreSQL 18)]
     redis[(Redis)]
     amq[(ActiveMQ)]
     es[(Elasticsearch 9 · single node)]

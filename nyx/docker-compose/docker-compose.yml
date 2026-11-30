@@ -593,14 +593,16 @@ services:
 
 ##############################
   postgres:
-   # 11 -> 14: pg_upgrade (or dump/restore) mandatory, the data files of one
-   # major version are not read by the next.
-   image: postgres:14.17
+   # A major version step needs pg_upgrade (or dump/restore): the data files of one
+   # major are not read by the next. From the 18 image on, the volume is mounted on
+   # /var/lib/postgresql and PGDATA lives in /var/lib/postgresql/18/docker -- mounting
+   # /var/lib/postgresql/data still works but leaves the cluster outside the volume.
+   image: postgres:18.7
    container_name: postgres
    ports:
      - 5444:5432
    volumes:
-     - /home/nyxinstall/nyx/postgresqldata/data:/var/lib/postgresql/data
+     - /home/nyxinstall/nyx/postgresqldata:/var/lib/postgresql
 #     - pgdata:/var/lib/postgresql/data
 #     - /etc/timezone:/etc/timezone
    environment:
