@@ -129,6 +129,7 @@ All paths below are relative to `/api/v1/`.
 | `POST cred/login_sso` | `{code, state, app?}` | same shape as `cred/login`; the provider is the one the state was issued for |
 | `POST cred/login_github` | `{code, state, app?}` | same shape; GitHub only |
 | `POST cred/login_entra` | `{code, state, app?}` | same shape; Entra ID only |
+| `POST cred/login_google` | `{code, state, app?}` | same shape; Google only (any account, verified address) |
 | `GET cred/logout` | `?token=` | `{error:""}`, invalidates the token everywhere |
 | `POST cred/changepassword` | `{old_password, new_password}` | `{error:""}` or `wrongpassword` |
 | `POST cred/resetpassword` | `{login, new_password, queue?}` — roles `admin`, `useradmin` | `{error:""}` |

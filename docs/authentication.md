@@ -26,6 +26,7 @@ GitHub makes somebody an administrator.
 | Active Directory / LDAP | same | `AD_SERVER`, `AD_DOMAIN`, `AD_BASE_DN` | the form | yes, from the directory groups |
 | GitHub | `GET /cred/oauth/state` + `POST /cred/login_sso` | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_REDIRECT_URI` | *Sign in with GitHub* | only with `GITHUB_UNKNOWN_ACCOUNTS=inactive`, disabled |
 | Microsoft Entra ID | same | `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET`, `ENTRA_REDIRECT_URI` | *Sign in with Microsoft* | only with `ENTRA_UNKNOWN_ACCOUNTS=inactive`, disabled |
+| Google | same | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | *Sign in with Google* | only with `GOOGLE_UNKNOWN_ACCOUNTS=inactive`, disabled |
 | Google (legacy) | `POST /cred/login_google` | `CLIENT_SECRET_FILE` | none in this release | no |
 | Impersonation | `POST /cred/login` with `admin>user` | an `admin` account | the login field | — |
 
@@ -196,13 +197,26 @@ What the identity carries, and what it cannot:
 
 The account is matched on that verified address first, then on `login.keyword` (the short-name case).
 
-## Google (legacy)
+## Google
 
-`POST /cred/login_google {auth_code}` still works, but it is the oldest path of the three and differs
-in two ways worth knowing before relying on it: it takes a **Google client-secrets file** rather than
-individual settings (`CLIENT_SECRET_FILE`), and the token it returns is stored for **one hour**, where
-the other sign-ins keep theirs for 24. There is no button for it in this console; a client that calls
-the route directly is the only user.
+The third provider, and the same story as the other two: `GET /cred/oauth/state?provider=google`
+answers the URL Google expects, the console opens it, and `/cred/login_sso` finishes the sign-in the
+state was issued for. `POST /cred/login_google` remains as an alias of that completion.
+
+| Setting | Console |
+| --- | --- |
+| Client ID and secret | *Google Cloud console → APIs & Services → Credentials → Create credentials → OAuth client ID*, type **Web application** |
+| Redirect URI | `https://HOST/oauth` | the console's return page, the same value the other two use |
+
+The client type matters: the exchange is server-side and sends the secret, so a *Desktop* or *Android*
+client has none to send, and a *Single page application* one would refuse this redirect.
+
+**Any Google account is accepted**, as long as a `nyx_user` account exists for the verified address —
+there is no domain restriction, unlike Entra where the directory is the boundary. What the API
+refuses is what Google does not vouch for: the audience, the issuer, the validity window, the browser's
+`nonce`, and `email_verified`. That last one is the security-relevant check: a Google account may
+carry an address the person typed at the consent screen, and matching on it would hand them the NYX
+account of an address they do not own.
 
 ## Active Directory / LDAP
 
