@@ -58,11 +58,40 @@ JSON
 }
 
 template() {  # template <family>  -> new indices of the family are managed on creation
+  # Les mappings voyagent **ici** et pas seulement dans l'ancien template : un template composable
+  # masque le template historique dès qu'il correspond (`nyx_apicalls-*`), donc un template qui ne
+  # porte que des settings laisse l'index en mapping dynamique. C'est arrivé le 30/11 : les index
+  # créés depuis ont reçu `@timestamp` en `long` au lieu de `date`, et toute requête sur le motif
+  # (`nyx_apicalls*`) a échoué sur l'ambiguïté de type — les panneaux Vega sont devenus vides.
   cat <<JSON
 {"index_patterns":["$1-*"],"priority":200,
- "template":{"settings":{"index.lifecycle.name":"$1","index.lifecycle.parse_origination_date":true}},
- "_meta":{"managed_by":"nyx/ilm/bootstrap.sh","retention_days":"$RETENTION_DAYS"}}
+ "template":{"settings":{"index.lifecycle.name":"$1","index.lifecycle.parse_origination_date":true},
+             "mappings":$(mappings "$1")},
+ "_meta":{"managed_by":"nyx/ilm/bootstrap.sh","retention_days":"$RETENTION_DAYS","carries_mappings":true}}
 JSON
+}
+
+mappings() {  # mappings <family>  -> le mapping que le template historique fournissait
+  case "$1" in
+    nyx_apicalls) cat <<'JSON'
+{"properties":{"@timestamp":{"type":"date"},"method":{"type":"keyword"},"url":{"type":"keyword"},
+ "user":{"type":"keyword"},"token":{"type":"keyword"},"error":{"type":"keyword"},
+ "timespan":{"type":"long"},
+ "agent":{"properties":{"string":{"type":"keyword"},"browser":{"type":"keyword"},
+                        "language":{"type":"keyword"},"version":{"type":"keyword"},
+                        "platform":{"type":"keyword"}}}}}
+JSON
+    ;;
+    nyx_authfail) cat <<'JSON'
+{"properties":{"@timestamp":{"type":"date"},
+ "ip":{"type":"text","fields":{"keyword":{"type":"keyword","ignore_above":256}}},
+ "login":{"type":"text","fields":{"keyword":{"type":"keyword","ignore_above":256}}},
+ "reason":{"type":"text","fields":{"keyword":{"type":"keyword","ignore_above":256}}},
+ "user_agent":{"type":"text","fields":{"keyword":{"type":"keyword","ignore_above":256}}}}}
+JSON
+    ;;
+    *) echo '{"properties":{}}' ;;
+  esac
 }
 
 # 2. Policy and template per family.
