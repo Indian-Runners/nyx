@@ -46,8 +46,24 @@ a subscriber reconnects is lost — these are notifications, not work items.
 | `/topic/NYX_LAMBDA_RESTAPI` | lambda runner | API | `{guid, return}` — correlated by `guid`, 5 s timeout |
 | `/topic/NYX_REPORTRUNNER_COMMAND` | Node-RED, console | report runner | add or replace a report definition |
 | `/topic/ONFLEET_WEBHOOK` | API | delivery worker | raw Onfleet webhook payload |
-| `/topic/TO_UI` | report runner (since 1.9.24) | `nyx_ws_server` | report finished/failed, addressed to a login |
+| `/topic/TO_UI` | report runner (since 1.9.24), rest_helper (since 3.22.50) | `nyx_ws_server` | report finished/failed, export ready — addressed to a login |
 | `/topic/NYX_LOG` | workers | log collector | free-text worker log line |
+
+An export that outgrew the inline threshold announces itself on `TO_UI` once the file is written,
+with `notif_code: "export_ready"` and the URL the worker produced:
+
+```json
+{ "login": "<login>",
+  "data": { "type": "message",
+            "data": { "notif_type": "global", "notif_code": "export_ready",
+                      "notif_title": "Export ready", "notif_message": "Your file is ready (12000 rows)…",
+                      "notif_message_type": "success",
+                      "downloads": [{ "extension": "csv", "name": "export-2026.csv",
+                                      "url": "https://<host>/generatedreports/export-2026.csv" }] } } }
+```
+
+The announcement is published *before* the mail, which re-raises: a refused SMTP login must not
+cost the caller the link. The URL is the one the worker wrote, never a value from the queue message.
 
 `TO_WEBSOCKETS` is the topic `nyx_ws_server` subscribes to (MQTT side), fed by whatever needs to
 push something to a browser:

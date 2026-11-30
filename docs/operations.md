@@ -113,7 +113,7 @@ There are two kinds of state, and both need saving.
 
 | What | How |
 | --- | --- |
-| PostgreSQL | `pg_dump` inside the `postgres` container, or a dump of `/home/nyxinstall/nyx/postgresqldata` with the container stopped |
+| PostgreSQL | `pg_dump` inside the `postgres` container (`pg_dump -Fc`), or a copy of `/home/nyxinstall/nyx/postgresqldata` with the container stopped |
 | Elasticsearch | a snapshot repository (preferred) or a copy of `/home/nyx/elkdata/esnodebal/data` with the container stopped |
 | Platform configuration | the `nyx_*` indices — they are part of the Elasticsearch snapshot |
 | Generated reports, notebooks | `nyx/generatedreports`, `nyx/notebooks`, `nyx/reportrunner` |
@@ -122,6 +122,14 @@ There are two kinds of state, and both need saving.
 `nyx/scripts/backuplambda.sh` and `nyx/scripts/backupreport.sh` are host-side helpers hardcoded to
 `/home/nyxinstall/nyx/...`; they zip a directory and require `BACKUP_ZIP_PASSWORD` in the
 environment. Adapt the paths before using them on another machine.
+
+**Nothing schedules these dumps.** The template ships no cron, and a `pg_dump` that exists only
+because someone ran it by hand is not a backup — an instance was found with a single dump, taken the
+day of its PostgreSQL upgrade. Add the job when the instance is installed, not the day it is needed.
+
+From the `postgres:18` image the volume is mounted on `/var/lib/postgresql` and the cluster lives in
+`/var/lib/postgresql/18/docker`; mounting the old `/var/lib/postgresql/data` starts but leaves the
+data outside the volume, so the backup copies an empty directory.
 
 A restore is only useful if it has been tried: restore the PostgreSQL dump into a scratch
 container and confirm the API answers with the expected menus before declaring the backup valid.
@@ -156,7 +164,7 @@ docker logs --tail 100 esnodebal
 | Login works, a tool says 403/406 | the cookie has no matching Redis key | the user's privileges, then `nyx_<tool>_<token>` in Redis |
 | `UNKNOWN_TOKEN` on some requests | a replica cannot reach Redis | `REDIS_IP`, `docker logs redis` |
 | A table is empty although the data is there | the index rule refuses or filters the rows | `nyx_indice` for that pattern, and the API log line `Must be filtered:` |
-| An export never arrives | it went to the mail path | `docker logs nyx_rest_helper`, `SMTP_*` settings |
+| An export never arrives | it went to the mail path and the SMTP login is refused | `docker logs nyx_rest_helper` (`535`), the `SMTP_*` settings, then the `export_ready` notification, which carries the link even when the mail fails |
 | Kibana export empty | the query was not captured by nginx | `nyx_kib_msearch<token>` in Redis, `/kibananyx/` route |
 | Reports never appear | the chain is blocked in Node-RED | `docker logs nyx_reportrunner_1`, `nyx_reportlog`, `/generatedreports/` |
 | A report fails with `KeyError: 'JASPER_API'` | the report runner needs the Jasper service | set `JASPER_API` (and `DATA_SOURCE_API`) or stop using JadeP reports |

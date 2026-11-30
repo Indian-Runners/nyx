@@ -7,8 +7,8 @@ is no migration system and no schema file: the platform reads documents, so a do
 feature.
 
 All documents are plain JSON in the `nyx_` namespace, addressed by `_id`. Before Elasticsearch 7
-they carried `doc_type: doc`; the API branches on the cluster version, so new code must keep
-using the version check.
+they carried `doc_type: doc`; the field is still accepted on input and carried through the export
+path, and 8 and later ignore it.
 
 ## Indices
 

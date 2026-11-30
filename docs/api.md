@@ -140,6 +140,8 @@ All paths below are relative to `/api/v1/`.
 | `POST generic/<index>/<id>` | the document, `If-Match: "<seq_no>-<primary_term>"` (optional) | `{error, seq_no, primary_term}`; hashes `password` for `nyx_user`; **409** on a stale version |
 | `DELETE generic/<index>/<id>` | `If-Match` (optional) | `{error:""}`; **409** on a stale version |
 | `GET/POST/DELETE pg_generic/<table>/<col>/<pk>` | `?app=<rec_id>`, body `{record:{...}}` | `{error, data, columns}` |
+| `POST mass_delete/<index>` | `{records:[{_index, _id}]}` | `{error, deleted, failed:[{id, status, error}]}` — one `_bulk`, each line carrying its own `_index` so a wildcard screen (`nyx_apicalls-*`) works; **400** on an empty selection, **403** without the index right or without `admin` on a privileged index |
+| `POST pg_mass_delete/<table>/<col>` | `{keys:[pk, …]}` | `{error, deleted, failed}` — one transaction, `DELETE … WHERE <col> = ANY(…)`; **400** empty, **403** on an admin-only table, **503** without a database |
 | `POST listdir` | `{rec_id, path}` | directory listing |
 | `GET files` | `?rec_id=&path=&files=a,b` | the file, or a ZIP when several are requested |
 | `POST files` | `{files:[{file_name, data}]}` (base64) | `{error:""}` |
@@ -166,10 +168,15 @@ All paths below are relative to `/api/v1/`.
 Add `?download=1&output=csv` (or `xlsx`) to `generic_search`, `pg_search` or `kibana_load`:
 
 - below the threshold, the file is written to the API's `OUTPUT_FOLDER` and the response carries
-  `{type: "direct", url, file}` — the URL is public under `/generatedreports/rapi/`;
+  `{type: "direct", url, file}`;
 - above it (5000 rows for Elasticsearch and SQL, 3000 rows for Kibana), the export is pushed to
-  the broker and the response is `{type: "mail"}`: `nyx_rest_helper` produces the file and mails
-  it using the `SMTP_*` settings.
+  the broker and the response is `{type: "mail"}`: `nyx_rest_helper` produces the file, publishes
+  an `export_ready` notification carrying its URL, and mails it using the `SMTP_*` settings.
+
+Neither path is public: `/generatedreports/` is behind a session check in nginx (see the routing
+table in [architecture](architecture.md)), so the link opens for a signed-in browser and answers
+`403` to an anonymous one. The console shows the notification with the file name as the link, which
+is what makes a large export usable without the mailbox — the mail is the fallback, not the delivery.
 
 `exportColumns` in the request body limits and renames the columns (`"field->Header"`), and dates
 are converted to the container's timezone.

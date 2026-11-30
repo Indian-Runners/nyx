@@ -48,11 +48,15 @@ changed, and what did not move. See
 | Mobile app | NYX_MOB, served at `/mobile/` — **deprecated, not deployed** on the current instance |
 | Field-data ingestion | Apache Camel workers, Node-RED at `/nodered/` |
 | Messaging | Apache ActiveMQ (STOMP + AMQC monitoring at `/amqc/`) |
-| Structured data | PostgreSQL 11.4 |
-| Analytics & search | Elasticsearch 9.5, Kibana 9.5 at `/kibana/`, SQL over `/_sql` (part of the distribution) |
+| Structured data | PostgreSQL 18 |
+| Analytics & search | Elasticsearch 9, Kibana 9 at `/kibana/`, SQL over `/_sql` (part of the distribution) |
 | Reporting | Report runner (Jasper), report scheduler, Grafana export |
 | Data science | Jupyter / Anaconda at `/ipython/` |
 | Logging & monitoring | Logstash, the console's log and file browser at `/logs/`, index lifecycle (ILM), ElastAlert, Elasticsearch admin via Cerebro at `/cerebro/` |
+
+This table names majors. The images actually run are the tags pinned in
+[`nyx/docker-compose/docker-compose.yml`](nyx/docker-compose/docker-compose.yml); a patch version
+quoted here would be a second copy with nothing keeping it honest.
 
 ## Architecture
 

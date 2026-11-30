@@ -101,7 +101,7 @@ entry and a `location` block.
 | `/amqc/` | `amqc` | Lua check of `nyx_amqc` cookie |
 | `/ipython/` | `anaconda` | Lua check of `nyx_anaconda` cookie |
 | `/logs/` | `nyx_logs` | Lua check of `nyx_logs` cookie |
-| `/generatedreports/` | static files | none (files are unguessable UUIDs) |
+| `/generatedreports/` | static files | Lua check of the `nyx_reports` cookie in Redis, falling back to `nyx_kibananyx` |
 | `/temp/`, `/public/` | static files | none |
 
 `/kibananyx/` has one extra job: it stores the body of every dashboard query in Redis
