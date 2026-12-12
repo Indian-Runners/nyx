@@ -5,6 +5,7 @@
 A sheet for someone evaluating the platform. Every row is something the stack **wires today** —
 nothing here is a roadmap, and nothing is a full integration list either: the point is that a
 component you already run (a device, a database, an identity provider) has a documented way in.
+The screenshots come from a production instance.
 
 The four answers, then the detail.
 
@@ -38,6 +39,21 @@ every asynchronous hop is a queue or a topic ([broker contract](broker-contract.
 | Prometheus metrics | out | `/metrics` on the API and the workers: counters, latency, errors | template / instance |
 | Webhooks | in | Delivery and partner callbacks arrive as broker topics (Onfleet is wired this way) | instance |
 
+Two screenshots of that wiring, taken on an instance: the applications themselves are documents —
+one row per screen, with the type that renders it (table, Grafana, Kibana, Vega, upload, form,
+built-in page) — and the Camel workers report their routes, their state and their counters, each
+consumer kind colour-coded. The same monitor in the dark theme is the last image of this page.
+
+![The console, Apps configuration: every screen is a document, with type and order](images/product/apps-configuration.jpg)
+
+*Every screen is a document (`nyx_app`): the type column decides what renders it. Adding a screen is
+a row, not a deployment.*
+
+![The Camel monitor: two workers, nine routes, state and exchange counters](images/product/camel-monitor.jpg)
+
+*The Camel monitor: routes reported every 5 s by every worker, `jms` and `timer` consumers
+colour-coded, and the age of the last report in its own column.*
+
 ## 2. Databases
 
 NYX is not a database: it is a metadata-driven front end over the stores you already have, and it
@@ -69,6 +85,15 @@ columns. No code, no release — the same rule as an Elasticsearch screen
 Operational tooling comes along: a log and file browser (`/logs/`), Cerebro for the cluster,
 Redis Commander, container maps and health screens.
 
+![A Grafana dashboard embedded as a console screen: CPU, memory, disk and network](images/product/grafana-monitoring.jpg)
+
+*A Grafana dashboard as a screen — the same rows and gauges an operator already knows, inside the
+console's own navigation.*
+
+![A Kibana dashboard embedded as a console screen: memory per container](images/product/kibana-containers.jpg)
+
+*A Kibana dashboard, same idea: the console frames it and passes the session, so no second login.*
+
 **Reporting.** A report is a definition in the platform, not a script in a crontab:
 
 | Piece | What it covers |
@@ -82,11 +107,26 @@ Redis Commander, container maps and health screens.
 Table exports follow the same rule as reports: inline under a row threshold, queued to a worker and
 mailed above it, so a 200 000-row export does not hold an HTTP request open.
 
+![The Reports tab: one definition per report, with the formats it produces](images/product/reports-list.jpg)
+
+*Each definition carries the formats it produces — `xlsx`, `docx` + `pdf` — its privilege and its
+parameter count. The play button runs it now; the scheduler runs it on its own.*
+
+![The Tasks tab: every run, its duration, its user and its downloads](images/product/reports-tasks.jpg)
+
+*Every run leaves a task: status, duration, parameters, and one pill per file produced. Nothing is a
+file dropped in a mailbox without a record.*
+
 ## 4. Authentication
 
 The provider says *who you are*; the account document says *what you may open*. No sign-in creates
 privileges — an unknown identity is refused, or filed disabled for an administrator to activate.
 Full detail, with the environment variables of each provider, in [signing in](authentication.md).
+
+![The sign-in screen: password, then GitHub, Microsoft and Google](images/product/login.jpg)
+
+*The password form, then one button per configured provider — a button appears only when the API can
+actually complete that exchange.*
 
 | Method | Switched on by | Notes |
 | --- | --- | --- |
@@ -103,11 +143,28 @@ OpenResty check of that cookie in front of every administrative route. The conso
 button only when the API reports it configured, so a half-configured provider cannot produce a
 sign-in that fails after the redirect.
 
-## 5. Footprint
+## 5. Footprint and operations
 
 - **One TLS endpoint.** OpenResty terminates TLS, routes by path, and checks the session cookie
   before proxying anything administrative; a screen is a document, so a new one costs no deployment.
 - **Docker Compose, on your host.** On-premise or in your own cloud account. The template runs 26
   services; the reference deployment runs 39 — the difference is cluster size, observability and
   report extras, all listed in [what an instance adds](instance.md).
+- **No black box.** Every worker publishes a life sign with its own version, and the containers are
+  listed with their image tags, so what runs is what is claimed to run.
 - **BSD 2-Clause.** Self-host it, modify it, ship it inside your organisation.
+
+![The module overview: one card per worker, with version, life signs and last start](images/product/modules-overview.jpg)
+
+*One card per worker: version as read from the running code, life signs, message counters, last
+life sign and start time. A version that does not move after a deployment is visible here.*
+
+![The container inventory: name, image tag, created, started, status](images/product/docker-containers.jpg)
+
+*The containers, with the image tag that is actually running — the same figure the compose file
+pins.*
+
+![The same route monitor in the dark theme](images/product/camel-monitor-dark.jpg)
+
+*The dark theme, on the same screen: the console stores the choice on the account, not in the
+browser.*
