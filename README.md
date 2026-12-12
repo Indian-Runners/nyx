@@ -211,6 +211,7 @@ changing application behaviour usually means bumping an image tag in the compose
 
 Start with the [documentation index](docs/README.md):
 
+- [What NYX connects to](docs/product.md) — the integrations, the databases, the dashboards and reports, the ways to sign in, with screenshots of a production instance
 - [Architecture](docs/architecture.md) — services, ports, routes, volumes, known gaps
 - [What an instance adds](docs/instance.md) — the services a real deployment runs on top of the template, and the ones it drops
 - [Broker contract](docs/broker-contract.md) — queues, topics, payloads
