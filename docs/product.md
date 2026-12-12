@@ -28,12 +28,12 @@ every asynchronous hop is a queue or a topic ([broker contract](broker-contract.
 | REST API | in / out | `/api/v1/…` with a session token: read and write any document, run SQL applications, export, launch reports, execute a lambda. Swagger UI at `/api/doc/` | template (`nyx_rest`) |
 | ActiveMQ | in / out | The internal bus. OpenWire `61616`, STOMP `61613` / `61614` (SSL), MQTT `1883` — a JMS client, a STOMP bridge or an MQTT device all land on the same broker | template (`amqc`) |
 | Apache Camel routes | in / out | Normalisation and ETL: consume a queue or a topic, reshape, write to any destination. One container per worker, routes in a mounted XML file | template (`camelworker1`) |
-| Node-RED | in / out | Flows behind the report pipeline (job state, mail) and user-facing upload screens, at `/nodered/` | template |
+| Node-RED | in / out | Flows behind the report pipeline (job state, mail) and user-facing upload screens, at `/nodered/` | template service, route added on an instance |
 | Python lambda workers | in / out | One notebook per action, triggered on an interval, a cron expression or a broker message; callable over REST with a short answer | template (`nyx_lambda`) |
 | MQTT devices | in | A Mosquitto gateway in front of the broker, per-topic ACL, for field devices and home-automation hubs | instance |
 | File and spreadsheet upload | in | An `upload` screen relays the file to a broker destination; an importer worker does the parsing | template screen, optional worker |
 | WebSocket push | out | Broker topic → browser, addressed to one login: "report ready", "export ready", module status | template (`nyx_ws_server`) |
-| Kaoto | authoring | Visual Apache Camel route designer at `/kaoto/`, behind the console session | template |
+| Kaoto | authoring | Visual Apache Camel route designer at `/kaoto/`, behind the console session | instance |
 | SMS gateway | out | `AUTH_SMS` topic: the second authentication factor is a message to your SMS provider | instance |
 | Prometheus metrics | out | `/metrics` on the API and the workers: counters, latency, errors | template / instance |
 | Webhooks | in | Delivery and partner callbacks arrive as broker topics (Onfleet is wired this way) | instance |
