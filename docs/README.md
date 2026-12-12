@@ -9,6 +9,7 @@ compose file and the nginx configuration line by line.
 
 | Document | Read it when |
 | --- | --- |
+| [NYX in one page](product.md) | you evaluate the platform: the integrations, the stores, the dashboards and the ways to sign in, on one sheet |
 | [Architecture](architecture.md) | you need the service map, the routing table, the volumes, or the request/data flows |
 | [Broker contract](broker-contract.md) | you write or debug a worker: queues, topics, payloads, life signs |
 | [Data model](data-model.md) | you create a screen, a privilege rule or a translation, or you need to know where a setting lives |
