@@ -28,7 +28,7 @@ every asynchronous hop is a queue or a topic ([broker contract](broker-contract.
 | --- | --- | --- | --- |
 | REST API | in / out | `/api/v1/…` with a session token: read and write any document, run SQL applications, export, launch reports, execute a lambda. Swagger UI at `/api/doc/` | template (`nyx_rest`) |
 | ActiveMQ | in / out | The internal bus. OpenWire `61616`, STOMP `61613` / `61614` (SSL), MQTT `1883` — a JMS client, a STOMP bridge or an MQTT device all land on the same broker | template (`amqc`) |
-| Apache Camel routes | in / out | Normalisation and ETL: consume a queue or a topic, reshape, write to any destination. One container per worker, routes in a mounted XML file | template (`camelworker1`) |
+| Apache Camel routes | in / out | Normalisation and ETL: consume a queue or a topic, reshape, write to any destination. One container per worker, routes in a mounted XML file or in `*.camel.yaml` | template (`camelworker1`) |
 | Node-RED | in / out | Flows behind the report pipeline (job state, mail) and user-facing upload screens, at `/nodered/` | template service, route added on an instance |
 | Python lambda workers | in / out | One notebook per action, triggered on an interval, a cron expression or a broker message; callable over REST with a short answer | template (`nyx_lambda`) |
 | MQTT devices | in | A Mosquitto gateway in front of the broker, per-topic ACL, for field devices and home-automation hubs | instance |
@@ -39,7 +39,7 @@ every asynchronous hop is a queue or a topic ([broker contract](broker-contract.
 | Prometheus metrics | out | `/metrics` on the API and the workers: counters, latency, errors | template / instance |
 | Webhooks | in | Delivery and partner callbacks arrive as broker topics (Onfleet is wired this way) | instance |
 
-Two screenshots of that wiring, taken on an instance: the applications themselves are documents —
+Screenshots of that wiring, taken on an instance: the applications themselves are documents —
 one row per screen, with the type that renders it (table, Grafana, Kibana, Vega, upload, form,
 built-in page) — and the Camel workers report their routes, their state and their counters, each
 consumer kind colour-coded. The same monitor in the dark theme is the last image of this page.
@@ -53,6 +53,24 @@ a row, not a deployment.*
 
 *The Camel monitor: routes reported every 5 s by every worker, `jms` and `timer` consumers
 colour-coded, and the age of the last report in its own column.*
+
+The same routes can be written in YAML — the format Kaoto edits — and loaded next to the Spring XML:
+one runner, both dialects, the YAML resolving the `<bean>` declared in the XML by name. The designer
+is served by the instance at `/kaoto/`, behind the console session, and there is no second copy of
+the route file.
+
+![Kaoto: the routes of a worker on a canvas, from the same YAML the runner loads](images/product/kaoto-designer.jpg)
+
+*Kaoto at `/kaoto/`: five routes of one worker, read from a mounted `*.camel.yaml` — `timer`,
+`setBody`, `log`, `jms`, `quartz`, `choice` and `direct` steps — edited without touching the file.*
+
+Node-RED takes what is not worth a Java worker. Here the flow that carries the platform's own life
+signs — the module topic, and the route-status topic the monitor above reads — into Elasticsearch.
+
+![Node-RED: the module-info flow, from the broker topics to the Elasticsearch bulk request](images/product/nodered-module-info.jpg)
+
+*Node-RED at `/nodered/`: `NYX_MODULE_INFO` and `ROUTE_STATUS` joined, reshaped and posted to
+Elasticsearch — the pipeline behind the module list and the Camel monitor above.*
 
 ## 2. Databases
 
