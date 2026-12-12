@@ -1,0 +1,113 @@
+[Back](README.md)
+
+# NYX in one page: what it connects to
+
+A sheet for someone evaluating the platform. Every row is something the stack **wires today** —
+nothing here is a roadmap, and nothing is a full integration list either: the point is that a
+component you already run (a device, a database, an identity provider) has a documented way in.
+
+The four answers, then the detail.
+
+| Question | Short answer |
+| --- | --- |
+| **Integrations** | REST API, ActiveMQ (OpenWire, STOMP, MQTT), Apache Camel routes, Node-RED, Python lambda workers, file and spreadsheet upload, WebSocket push, Kaoto designer |
+| **Databases** | Elasticsearch 9 (documents), PostgreSQL 18 and Microsoft SQL Server (relational applications), Redis (sessions), files on disk (reports, logs, notebooks) |
+| **Dashboards and reports** | Kibana, Grafana, Vega / Vega-Lite, JupyterLab, JasperReports, Python and notebook report builders, CSV / XLSX / DOCX / PDF exports, scheduler with mail delivery |
+| **Authentication** | Password (optional SMS second factor), Active Directory / LDAP, GitHub, Microsoft Entra ID, Google, plus administrator impersonation |
+
+Where a row says *instance*, it is a choice a deployment makes — the template in this repository does
+not ship it. See [what an instance adds](instance.md) for the shape of the difference.
+
+## 1. Integrations
+
+Data enters and leaves through the broker, the API, or both. No component calls another directly:
+every asynchronous hop is a queue or a topic ([broker contract](broker-contract.md)).
+
+| Integration | Direction | What it is | Where it lives |
+| --- | --- | --- | --- |
+| REST API | in / out | `/api/v1/…` with a session token: read and write any document, run SQL applications, export, launch reports, execute a lambda. Swagger UI at `/api/doc/` | template (`nyx_rest`) |
+| ActiveMQ | in / out | The internal bus. OpenWire `61616`, STOMP `61613` / `61614` (SSL), MQTT `1883` — a JMS client, a STOMP bridge or an MQTT device all land on the same broker | template (`amqc`) |
+| Apache Camel routes | in / out | Normalisation and ETL: consume a queue or a topic, reshape, write to any destination. One container per worker, routes in a mounted XML file | template (`camelworker1`) |
+| Node-RED | in / out | Flows behind the report pipeline (job state, mail) and user-facing upload screens, at `/nodered/` | template |
+| Python lambda workers | in / out | One notebook per action, triggered on an interval, a cron expression or a broker message; callable over REST with a short answer | template (`nyx_lambda`) |
+| MQTT devices | in | A Mosquitto gateway in front of the broker, per-topic ACL, for field devices and home-automation hubs | instance |
+| File and spreadsheet upload | in | An `upload` screen relays the file to a broker destination; an importer worker does the parsing | template screen, optional worker |
+| WebSocket push | out | Broker topic → browser, addressed to one login: "report ready", "export ready", module status | template (`nyx_ws_server`) |
+| Kaoto | authoring | Visual Apache Camel route designer at `/kaoto/`, behind the console session | template |
+| SMS gateway | out | `AUTH_SMS` topic: the second authentication factor is a message to your SMS provider | instance |
+| Prometheus metrics | out | `/metrics` on the API and the workers: counters, latency, errors | template / instance |
+| Webhooks | in | Delivery and partner callbacks arrive as broker topics (Onfleet is wired this way) | instance |
+
+## 2. Databases
+
+NYX is not a database: it is a metadata-driven front end over the stores you already have, and it
+treats them as two families — documents, and rows.
+
+| Store | What it holds | Notes |
+| --- | --- | --- |
+| **Elasticsearch 9** | Collected documents, the platform's own metadata (screens, privileges, filters, translations, report definitions, accounts), logs, module health, route status | A single node in the template, a real cluster on an instance. Index-lifecycle policies handle retention; per-index access rules (`nyx_indice`) carry privileges and **row-level filters**, and can notify a broker destination on every write |
+| **PostgreSQL 18** | Relational applications: a screen is a stored SQL statement, list and detail, with `${FILTER}` injection for the row restriction | One connection per API worker; both engines are written the same way in the console |
+| **Microsoft SQL Server** | Same application type, same screens, selected per application (`databaseType: sqlserver`) | Through ODBC Driver 18; generic CRUD is parameterised on both engines |
+| **Redis** | Sessions and per-tool cookies, OAuth state, SMS codes, transient state, the Kibana query bodies the console replays for panel exports | Never a system of record |
+| **Files on disk** | Generated reports, worker logs, notebooks, certificates | Bind-mounted next to the stack; the report download route is session-checked |
+
+A new SQL application is a configuration document: `databaseType`, `database`, `sql`, `pkey`, the
+columns. No code, no release — the same rule as an Elasticsearch screen
+([data model](data-model.md)).
+
+## 3. Dashboards and reporting
+
+**Dashboards.** Four ways to read the same data without copying it anywhere:
+
+| Surface | What you get | Where |
+| --- | --- | --- |
+| Kibana | The full Kibana at `/kibana/`, and a NYX one with the platform's dashboards at `/kibananyx/`; embedded as a console screen with its own time selector | template |
+| Grafana | Embedded dashboards at `/grafana/`, following the console's light/dark theme; dashboards kept in step with the configuration | instance |
+| Vega / Vega-Lite | A visualisation specification stored as a screen, reading an index or a SQL application directly | template (console) |
+| JupyterLab | Notebooks at `/ipython/` against the same Elasticsearch and PostgreSQL — analysis, and the code a lambda worker runs | template (JupyterLab on an instance) |
+
+Operational tooling comes along: a log and file browser (`/logs/`), Cerebro for the cluster,
+Redis Commander, container maps and health screens.
+
+**Reporting.** A report is a definition in the platform, not a script in a crontab:
+
+| Piece | What it covers |
+| --- | --- |
+| Renderers | JasperReports templates (`.jrxml`, on the cluster or on a JDBC datasource), Python scripts, notebooks, Grafana panel exports |
+| Outputs | XLSX, DOCX, PDF (any rendered office file is converted by LibreOffice/Gotenberg), CSV for table exports |
+| Delivery | Mail per recipient, download from the generated-reports folder, in-browser notification over the WebSocket |
+| Scheduling | Periodic definitions (day, week, month, cron) computed by the scheduler; a run can also be triggered from the console with parameters |
+| History | Every run is a task document: status, downloads, recipients, error — visible in the console |
+
+Table exports follow the same rule as reports: inline under a row threshold, queued to a worker and
+mailed above it, so a 200 000-row export does not hold an HTTP request open.
+
+## 4. Authentication
+
+The provider says *who you are*; the account document says *what you may open*. No sign-in creates
+privileges — an unknown identity is refused, or filed disabled for an administrator to activate.
+Full detail, with the environment variables of each provider, in [signing in](authentication.md).
+
+| Method | Switched on by | Notes |
+| --- | --- | --- |
+| Password | always | 12 characters minimum, no composition rules; 5 attempts per account **and** per IP in 5 minutes, then `429` with `Retry-After`; a provisional password opens the change form and nothing else |
+| SMS second factor | `doublePhase` on the account | Five-digit code, 120 s, single use, sent through the `AUTH_SMS` topic |
+| Active Directory / LDAP | `AD_SERVER`, `AD_DOMAIN`, `AD_BASE_DN` | Accounts can be filed from directory groups |
+| GitHub | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_REDIRECT_URI` | OAuth, single-use state bound to the browser |
+| Microsoft Entra ID | `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET`, `ENTRA_REDIRECT_URI` | Same exchange, tenant-checked |
+| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Same exchange |
+| Impersonation | an `admin` account | `admin>user` in the login field, to reproduce what a user sees |
+
+Every way in ends on the same place: a session token in Redis (24 h), one cookie per tool, and an
+OpenResty check of that cookie in front of every administrative route. The console shows a provider's
+button only when the API reports it configured, so a half-configured provider cannot produce a
+sign-in that fails after the redirect.
+
+## 5. Footprint
+
+- **One TLS endpoint.** OpenResty terminates TLS, routes by path, and checks the session cookie
+  before proxying anything administrative; a screen is a document, so a new one costs no deployment.
+- **Docker Compose, on your host.** On-premise or in your own cloud account. The template runs 26
+  services; the reference deployment runs 39 — the difference is cluster size, observability and
+  report extras, all listed in [what an instance adds](instance.md).
+- **BSD 2-Clause.** Self-host it, modify it, ship it inside your organisation.
