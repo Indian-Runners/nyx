@@ -34,7 +34,7 @@ every asynchronous hop is a queue or a topic ([broker contract](broker-contract.
 | MQTT devices | in | A Mosquitto gateway in front of the broker, per-topic ACL, for field devices and home-automation hubs | instance |
 | File and spreadsheet upload | in | An `upload` screen relays the file to a broker destination; an importer worker does the parsing | template screen, optional worker |
 | WebSocket push | out | Broker topic → browser, addressed to one login: "report ready", "export ready", module status | template (`nyx_ws_server`) |
-| Kaoto | authoring | Visual Apache Camel route designer at `/kaoto/`, behind the console session | instance |
+| Kaoto | authoring | Visual Apache Camel route designer, in the optional [`kaoto-files`](https://github.com/Indian-Runners/kaoto-files) page (one worker's route file, linked from the console) or as the upstream `/kaoto/` image | optional |
 | SMS gateway | out | `AUTH_SMS` topic: the second authentication factor is a message to your SMS provider | instance |
 | Prometheus metrics | out | `/metrics` on the API and the workers: counters, latency, errors | template / instance |
 | Webhooks | in | Delivery and partner callbacks arrive as broker topics (Onfleet is wired this way) | instance |
@@ -55,13 +55,20 @@ a row, not a deployment.*
 colour-coded, and the age of the last report in its own column.*
 
 The same routes can be written in YAML — the format Kaoto edits — and loaded next to the Spring XML:
-one runner, both dialects, the YAML resolving the `<bean>` declared in the XML by name. The designer
-is served by the instance at `/kaoto/`, behind the console session, and there is no second copy of
-the route file.
+one runner, both dialects, the YAML resolving the `<bean>` declared in the XML by name.
+
+A visual designer can sit in front of those files. [`kaoto-files`](https://github.com/Indian-Runners/kaoto-files)
+serves a Kaoto page that opens one worker's route file — the file the runner loads, read and written
+through a small file API, with no second copy of it — behind the console session and a `kaoto`
+privilege; the standalone Kaoto image, `/kaoto/`, is the upstream editor and needs no plumbing. The
+console links to the page from the route monitor and from the process details dialog, both landing on
+`/kaoto/files/?worker=…&file=…`, and a worker whose routes are still only in Spring XML is described
+rather than faked: the page lists the route ids its `camel-context.xml` declares, and offers to create
+the YAML file.
 
 ![Kaoto: the routes of a worker on a canvas, from the same YAML the runner loads](images/product/kaoto-designer.jpg)
 
-*Kaoto at `/kaoto/`: five routes of one worker, read from a mounted `*.camel.yaml` — `timer`,
+*Kaoto on a worker's routes, read from the mounted `*.camel.yaml` the runner loads — `timer`,
 `setBody`, `log`, `jms`, `quartz`, `choice` and `direct` steps — edited without touching the file.*
 
 Node-RED takes what is not worth a Java worker. Here the flow that carries the platform's own life
