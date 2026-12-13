@@ -48,7 +48,7 @@ listed below, in the order a request meets them.
 | `nyx_reportrunner_1` | `snuids/nyx-reportrunner` | Renders reports (Jasper, Python, notebooks, Grafana exports) |
 | `nyx_scheduler` | `snuids/nyx_reportscheduler` | Computes the next runs of the periodic reports |
 | `nyx-jasper-creator` | `snuids/nyx-jasper-creator` | Builds report templates and answers the report runner's API |
-| `camelworker1` | `snuids/camel4` | Apache Camel ETL routes (`camelworkers/camelworker1/config.xml`) |
+| `camelworker1` | `snuids/camel4` | Apache Camel ETL routes: Spring XML (`nyx/camelworkers/camelworker1/config.xml`), plus a `routes/` directory of `*.camel.yaml` loaded next to it when one is mounted |
 | `amqc` | `snuids/activemq-amqcmonitoring` | ActiveMQ broker + its monitoring console |
 | `nyx_ws_server` | `snuids/nyx_ws_server` | ActiveMQ → WebSocket bridge, pushes live module status to the console |
 | `nodered` | `nodered/node-red` | Flows, report orchestration, spreadsheet upload UI |
@@ -127,7 +127,7 @@ created by Docker as `root`, which then breaks the workers. Create them before t
 | `nyx/node_red_data` | nodered | flows |
 | `nyx/public_www` | nginx | static files at `/public/` |
 | `nyx/reportrunner/jasper`, `.../pythondef`, `.../generated` | report runner | report definitions and output |
-| `nyx/camelworkers/camelworker1` | camelworker1 | ETL route definition |
+| `nyx/camelworkers/camelworker1` | camelworker1 | ETL route definition — the Spring context, and the `routes/` directory a designer writes into |
 
 Four volumes use hardcoded absolute host paths and must be adapted to the machine:
 `/home/nyx/elkdata/esnodebal/data`, `/home/nyxinstall/nyx/postgresqldata`, and the two
