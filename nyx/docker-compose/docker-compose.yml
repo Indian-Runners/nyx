@@ -37,6 +37,15 @@ services:
       - PGPASSWORD=${PG_PASSWORD:?set PG_PASSWORD}
       - PGUSER=nyx
 
+  kaoto:
+    # Apache Camel visual designer (Kaoto 2.14.0, Apache-2.0). Designer only:
+    # the SPA has no backend and keeps its files in the browser (IndexedDB).
+    # Pinned by digest -- the `main` tag moves with every upstream commit.
+    image: quay.io/kaotoio/kaoto-app@sha256:d6e396b61b1f74bcdac00f9a7d69d2848ead059626ebaa0d3f4d5059e36b0486
+    container_name: kaoto
+    restart: always
+    logging: *default-logging
+
 ############################################################################################
 # log.io (`logioweb` + `harvester`) used to tail the shared `logs` volume and stream it to a
 # socket.io UI at `/logs/`. It is gone: the console's own log browser (`nyx_logs`, built with
