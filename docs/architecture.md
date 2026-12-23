@@ -104,10 +104,6 @@ entry and a `location` block.
 | `/generatedreports/` | static files | Lua check of the `nyx_reports` cookie in Redis, falling back to `nyx_kibananyx` |
 | `/temp/`, `/public/` | static files | none |
 
-`/kibananyx/` has one extra job: it stores the body of every dashboard query in Redis
-(`nyx_kib_msearch<token>`) so that `/api/v1/kibana_load` can export the data behind a Kibana
-panel.
-
 The Elasticsearch proxy on port 9200 and the Node-RED socket are additionally protected by
 `auth_basic` with `/etc/nginx/conf.d/.htpasswd` inside the container. `kibana` on port 5801 is
 **not** protected — do not publish it.
