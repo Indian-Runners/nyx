@@ -103,7 +103,6 @@ new data index is created, add its rule in the same change.
 | Redis | `nyx_tok_<token>` | 24 h | the token itself, shared by all API replicas |
 | Redis | `nyx_<tool>_<token>` | 24 h | authorises `<tool>` in nginx (`kibana`, `kibananyx`, `grafananyx`, `nodered`, `cerebro`, `amqc`, `anaconda`, `logs`, `redis`) |
 | Redis | `nyx_double_<login>` | 120 s | pending second-factor code |
-| Redis | `nyx_kib_msearch<token>` | 60 s | query captured on `/kibananyx/` for the export |
 | Cookie | `nyx_<tool>` | session | carries the token to nginx |
 
 `/api/v1/cred/logout` deletes every key for the token and publishes `/topic/LOGOUT_EVENT` so the

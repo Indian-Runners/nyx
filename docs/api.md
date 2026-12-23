@@ -157,7 +157,6 @@ All paths below are relative to `/api/v1/`.
 | `GET esmapping/<pattern>` | — | mappings of the matching indices |
 | `POST lambdas/<runner>/<name>` | arbitrary JSON, `?apikey=` | the lambda return value |
 | `GET grafana/dashboards` | — | dashboards visible to the configured Grafana token |
-| `POST kibana_load` | `?token=&output=` | export of the dashboard query captured by nginx |
 | `GET onfleet_webhook` | `?check=` | echoes the value as `text/plain` (Onfleet's validation) |
 | `POST onfleet_webhook` | Onfleet payload + `X-Nyx-Webhook-Secret` (or `?secret=`) | forwards to `/topic/ONFLEET_WEBHOOK`; **503** when `ONFLEET_WEBHOOK_SECRET` is not configured, 403 on a wrong secret |
 | `GET config/export` | `?indices=` (optional), admin | the platform design as one JSON bundle (from `nyx_rest` 3.22.0) |
@@ -166,7 +165,7 @@ All paths below are relative to `/api/v1/`.
 
 ## Exports
 
-Add `?download=1&output=csv` (or `xlsx`) to `generic_search`, `pg_search` or `kibana_load`:
+Add `?download=1&output=csv` (or `xlsx`) to `generic_search` or `pg_search`:
 
 - below the threshold, the file is written to the API's `OUTPUT_FOLDER` and the response carries
   `{type: "direct", url, file}`;

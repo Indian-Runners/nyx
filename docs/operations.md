@@ -165,7 +165,6 @@ docker logs --tail 100 esnodebal
 | `UNKNOWN_TOKEN` on some requests | a replica cannot reach Redis | `REDIS_IP`, `docker logs redis` |
 | A table is empty although the data is there | the index rule refuses or filters the rows | `nyx_indice` for that pattern, and the API log line `Must be filtered:` |
 | An export never arrives | it went to the mail path and the SMTP login is refused | `docker logs nyx_rest_helper` (`535`), the `SMTP_*` settings, then the `export_ready` notification, which carries the link even when the mail fails |
-| Kibana export empty | the query was not captured by nginx | `nyx_kib_msearch<token>` in Redis, `/kibananyx/` route |
 | Reports never appear | the chain is blocked in Node-RED | `docker logs nyx_reportrunner_1`, `nyx_reportlog`, `/generatedreports/` |
 | A report fails with `KeyError: 'JASPER_API'` | the report runner needs the Jasper service | set `JASPER_API` (and `DATA_SOURCE_API`) or stop using JadeP reports |
 | Containers restart after a reboot | they are `restart: always`, but the host paths are missing | `docker ps -a`, the four absolute paths in the compose file |
