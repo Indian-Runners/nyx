@@ -22,3 +22,5 @@ nyx/nginx/.htpasswd
 # Local tooling state — never part of the deployment
 .playwright-mcp/
 .opencode/
+# Standalone skills repository — has its own git history
+/skills/
