@@ -70,7 +70,7 @@ services:
 
   nyx_restapi:
     # Built by nyx_rest/.github/workflows/build-container.yml (image snuids/nyx_rest, tags vX.Y.Z)
-    image: snuids/nyx_rest:v3.22.41
+    image: snuids/nyx_rest:v3.23.8
     container_name: nyx_restapi
     command: gunicorn -b 0.0.0.0:8000 --log-config restapilog.conf -w 3 nyx_rest_api_plus:app
     restart: always
@@ -223,7 +223,7 @@ services:
 
 
   nyx_rest_helper:
-    image: snuids/nyx_rest_helper:v3.22.41
+    image: snuids/nyx_rest_helper:v3.23.8
     container_name: nyx_rest_helper
     restart: always
     environment:
